@@ -8,18 +8,26 @@
 | DNS change | Usually no | Typically private DNS |
 | Endpoint charge | No | Yes |
 
-Service endpoints use the Azure backbone and require service firewall configuration. Private endpoints target a particular service subresource (for storage, blob/file/etc.). Configure approval, private DNS zone and VNet links. Separately disable public access when required. Authentication remains necessary.
+- Service endpoints use the Azure backbone and require service firewall configuration.
+- Private endpoints target a particular service subresource (for storage, blob/file/etc.).
+- Configure approval, private DNS zone and VNet links.
+- Separately disable public access when required.
+- Authentication remains necessary.
 
 ## Example
 
-Storage blob private endpoint 10.0.2.5. Link privatelink.blob.core.windows.net zone to client VNet. Resolve normal hostname account.blob.core.windows.net to private IP through DNS alias. Test with nslookup and authorized data-plane request.
+- Storage blob private endpoint 10.0.2.5.
+- Link privatelink.blob.core.windows.net zone to client VNet.
+- Resolve normal hostname account.blob.core.windows.net to private IP through DNS alias.
+- Test with nslookup and authorized data-plane request.
 
 ```bash
 nslookup account.blob.core.windows.net
 az storage blob list --account-name <account> --container-name <container> --auth-mode login
 ```
 
-If public resolution appears, check zone links and custom DNS forwarding before changing NSGs. For private endpoint subnet NSG/UDR enforcement, check private endpoint network policies.
+- If public resolution appears, check zone links and custom DNS forwarding before changing NSGs.
+- For private endpoint subnet NSG/UDR enforcement, check private endpoint network policies.
 
 
 ## Figure

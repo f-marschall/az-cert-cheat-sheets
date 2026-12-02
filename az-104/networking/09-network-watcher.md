@@ -12,18 +12,20 @@
 | VPN Troubleshoot | Is VPN gateway/connection healthy? |
 | VNet flow logs | What network flows were recorded? |
 
-Use VNet flow logs for new deployments; new NSG flow logs are no longer supported and existing ones are scheduled for retirement in 2027.
+- Use VNet flow logs for new deployments; new NSG flow logs are no longer supported and existing ones are scheduled for retirement in 2027.
 
 ## Example
 
-VM cannot reach SQL private endpoint on TCP 1433. Resolve hostname, verify private IP, inspect effective routes, verify source outbound and destination inbound security as applicable, inspect firewall and server listener, then test connection.
+- VM cannot reach SQL private endpoint on TCP 1433.
+- Resolve hostname, verify private IP, inspect effective routes, verify source outbound and destination inbound security as applicable, inspect firewall and server listener, then test connection.
 
 ```bash
 az network nic show-effective-route-table -g rg-net -n nic-app
 az network nic list-effective-nsg -g rg-net -n nic-app
 ```
 
-**Exam trap:** Next Hop diagnoses routing, not NSG filtering. IP Flow Verify is not a full end-to-end application test.
+- **Exam trap:** Next Hop diagnoses routing, not NSG filtering.
+- IP Flow Verify is not a full end-to-end application test.
 
 
 ## Figure

@@ -1,8 +1,10 @@
 # System routes and UDRs
 
-Azure adds system routes for VNet address spaces, the internet default route, and reserved private ranges (next hop None unless overridden by appropriate routes). Peering, gateways and service endpoints add routes.
+- Azure adds system routes for VNet address spaces, the internet default route, and reserved private ranges (next hop None unless overridden by appropriate routes).
+- Peering, gateways and service endpoints add routes.
 
-Route selection generally uses longest prefix match, then UDR > BGP > system for equal prefixes. Azure has exceptions for preferred system routes associated with VNet, peering and service endpoints; service endpoint routes cannot be overridden by a route table.
+- Route selection generally uses longest prefix match, then UDR > BGP > system for equal prefixes.
+- Azure has exceptions for preferred system routes associated with VNet, peering and service endpoints; service endpoint routes cannot be overridden by a route table.
 
 | Prefix | Source | Next hop |
 |---|---|---|
@@ -11,7 +13,9 @@ Route selection generally uses longest prefix match, then UDR > BGP > system for
 | 10.1.0.0/16 | System | Peering |
 | 10.1.2.0/24 | UDR | NVA |
 
-10.1.2.7 uses NVA; 10.1.5.7 uses peering; 8.8.8.8 uses firewall. Route tables attach to subnets. Next hop types include virtual appliance, virtual network gateway (supported VPN scenarios), virtual network, Internet and None.
+- 10.1.2.7 uses NVA; 10.1.5.7 uses peering; 8.8.8.8 uses firewall.
+- Route tables attach to subnets.
+- Next hop types include virtual appliance, virtual network gateway (supported VPN scenarios), virtual network, Internet and None.
 
 ## Example: force egress through firewall
 
@@ -21,7 +25,10 @@ az network route-table route create -g rg-net --route-table-name rt-spoke -n def
 az network vnet subnet update -g rg-net --vnet-name vnet-app -n app --route-table rt-spoke
 ```
 
-For VM-based NVAs enable NIC IP forwarding and OS forwarding. Ensure symmetric routes for stateful inspection. A default UDR does not override more specific peering routes. Inspect effective routes on NICs.
+- For VM-based NVAs enable NIC IP forwarding and OS forwarding.
+- Ensure symmetric routes for stateful inspection.
+- A default UDR does not override more specific peering routes.
+- Inspect effective routes on NICs.
 
 
 ## Figure

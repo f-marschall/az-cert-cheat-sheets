@@ -1,6 +1,8 @@
 # VNets, subnets and IP addressing
 
-A VNet is regional; subnets span availability zones. CIDR ranges must be nonoverlapping within a VNet and across peered VNets. Azure reserves the first four and last IPv4 addresses per subnet.
+- A VNet is regional; subnets span availability zones.
+- CIDR ranges must be nonoverlapping within a VNet and across peered VNets.
+- Azure reserves the first four and last IPv4 addresses per subnet.
 
 | CIDR | Total | Usable |
 |---|---:|---:|
@@ -11,7 +13,8 @@ A VNet is regional; subnets span availability zones. CIDR ranges must be nonover
 | /28 | 16 | 11 |
 | /29 | 8 | 3 |
 
-Usable IPv4 addresses = 2^(32-prefix) - 5. For 10.0.1.0/24, .0 is network, .1 gateway, .2 and .3 reserved, .255 reserved; .4 through .254 usable.
+- Usable IPv4 addresses = 2^(32-prefix) - 5.
+- For 10.0.1.0/24, .0 is network, .1 gateway, .2 and .3 reserved, .255 reserved; .4 through .254 usable.
 
 | Dedicated subnet | Size guidance |
 |---|---|
@@ -20,11 +23,12 @@ Usable IPv4 addresses = 2^(32-prefix) - 5. For 10.0.1.0/24, .0 is network, .1 ga
 | AzureFirewallSubnet | /26 or larger |
 | AzureFirewallManagementSubnet | /26 or larger when required |
 
-Subnet associations: NSG, route table, NAT Gateway. NIC private IP allocation can be dynamic or static; configure static allocation in Azure rather than manually in the guest.
+- Subnet associations: NSG, route table, NAT Gateway.
+- NIC private IP allocation can be dynamic or static; configure static allocation in Azure rather than manually in the guest.
 
 ## Example
 
-60 VMs need at least /25 because /26 provides only 59 usable addresses.
+- 60 VMs need at least /25 because /26 provides only 59 usable addresses.
 
 ```bash
 az network vnet create -g rg-net -n vnet-app --address-prefixes 10.0.0.0/16 --subnet-name web --subnet-prefixes 10.0.1.0/24

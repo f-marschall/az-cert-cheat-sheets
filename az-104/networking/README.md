@@ -1,6 +1,6 @@
 # Virtual networking
 
-Exam domain: configure and manage virtual networking (15–20%; verify against the [official guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-104)).
+- Exam domain: configure and manage virtual networking (15–20%; verify against the [official guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-104)).
 
 - [vnets subnets](01-vnets-subnets.md)
 - [routing](02-routing.md)

@@ -1,6 +1,6 @@
 # AZ-104: Azure Administrator Associate
 
-Exam-focused notes with examples, diagrams, and troubleshooting scenarios.
+- Exam-focused notes with examples, diagrams, and troubleshooting scenarios.
 
 ## Topics
 
