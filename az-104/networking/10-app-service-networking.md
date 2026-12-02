@@ -37,6 +37,50 @@ flowchart LR
   S --> D[Azure SQL]
 ```
 
+## Inbound and outbound configuration
+
+| Requirement | Configuration |
+|---|---|
+| Private access to web app | Private endpoint + private DNS |
+| Restrict public inbound access | Access restrictions / public network access setting |
+| App reaches private SQL | VNet Integration + SQL private endpoint and DNS |
+| Fixed outbound internet IP | VNet Integration + appropriate routing + NAT Gateway |
+| Dedicated isolated environment | App Service Environment where required |
+
+- Regional VNet Integration enables outbound traffic into the VNet and connected networks.
+- The integration subnet is delegated to Microsoft.Web/serverFarms.
+- Reserve subnet IPs for plan instances and scaling operations.
+- A private endpoint subnet must be separate from the integration subnet.
+- Private endpoint connections require appropriate application and SCM DNS records.
+- An App Service private endpoint does not force outbound traffic into the VNet.
+- Access restrictions apply to the public entry point, not traffic through the private endpoint.
+- Network access is separate from App Service authentication and database permissions.
+
+## Worked example
+
+```mermaid
+flowchart TD
+  U[Corporate client] --> E[Web private endpoint]
+  E --> A[App Service]
+  A --> I[VNet Integration subnet]
+  I --> P[SQL private endpoint]
+  P --> S[Azure SQL]
+  I --> N[NAT Gateway for configured internet egress]
+  N --> X[External API]
+```
+
+- Client DNS resolves app.azurewebsites.net to the web private endpoint.
+- Application resolves SQL hostname to the SQL private endpoint.
+- Integration routes permit the outbound SQL connection.
+- Managed identity can authorize the application to SQL if configured.
+- Validate inbound and outbound paths separately.
+
+## Troubleshooting
+
+- App is publicly reachable despite VNet Integration: configure inbound private access and public network access.
+- App cannot resolve SQL private address: inspect integration DNS and private zone links.
+- Deployment fails after disabling public access: ensure deployment agent can reach SCM private endpoint and resolve its hostname.
+
 ## Reference
 
 https://learn.microsoft.com/en-us/azure/app-service/networking-features

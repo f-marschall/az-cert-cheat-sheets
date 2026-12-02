@@ -51,6 +51,43 @@ flowchart TD
   end
 ```
 
+## Address planning
+
+| Subnet | Address range | Usable range | Capacity |
+|---|---|---|---:|
+| Web 10.0.1.0/24 | .0–.255 | .4–.254 | 251 |
+| App 10.0.2.0/25 | .0–.127 | .4–.126 | 123 |
+| Database 10.0.2.128/26 | .128–.191 | .132–.190 | 59 |
+| Spare 10.0.2.192/26 | .192–.255 | .196–.254 | 59 |
+
+- The five reserved addresses apply separately to every subnet.
+- Reserve capacity for private endpoints, scaling and service-specific infrastructure.
+- An IPv4 /26 cannot hold 60 one-IP VMs.
+- Peering requires nonoverlapping address spaces; plan on-premises ranges before deploying.
+- Subnet delegation grants a particular Azure service permission to manage resources in that subnet.
+- A NIC belongs to one subnet; multiple IP configurations can consume additional IP addresses.
+
+## NIC and IP configuration
+
+| Option | Behaviour |
+|---|---|
+| Dynamic private IP | Azure selects an available address |
+| Static private IP | Administrator selects an available address |
+| Secondary IP configuration | Additional private IP on supported NICs |
+| Public IP resource | Public frontend associated with a supported resource |
+
+- Configure static private IPs on the Azure NIC, not independently in the guest.
+- A VM can communicate with other subnets in its VNet through Azure system routes.
+- An NSG can restrict this communication, even though routing is available.
+- Inspect subnet utilization before scaling.
+
+## Practice
+
+- Requirement: 100 application instances and 10 reserved workload addresses.
+- Answer: /25 provides 123 usable addresses; /26 is insufficient.
+- Requirement: two VNets use 10.0.0.0/16.
+- Answer: ordinary VNet peering cannot connect them until addressing is changed to nonoverlapping ranges.
+
 ## Reference
 
 https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-faq

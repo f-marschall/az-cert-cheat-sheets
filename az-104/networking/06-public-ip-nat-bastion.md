@@ -37,6 +37,39 @@ flowchart LR
   N --> I[Internet]
 ```
 
+## Inbound versus outbound
+
+| Mechanism | Inbound | Outbound |
+|---|---|---|
+| NIC public IP | Supported with NSG allow | Supported |
+| NAT Gateway | No unsolicited inbound | Explicit SNAT |
+| Public Standard Load Balancer | Load balancing / NAT rules | Explicit outbound rule |
+| Azure Firewall | DNAT when configured | SNAT and filtering |
+| Bastion | Managed administrative session | Not general workload egress |
+
+- Standard public IPs require explicit network security permissions for supported inbound scenarios.
+- Use explicit outbound methods for private subnets.
+- NAT Gateway is associated with a subnet rather than a single VM.
+- NAT Gateway supplies scalable SNAT ports; monitor connection usage and failures.
+- NAT Gateway does not give each VM a dedicated public IP.
+- For internet-bound traffic using the Internet next hop, NAT Gateway normally takes precedence over VM public IP and load balancer outbound methods.
+- Routes through an appliance or gateway can redirect traffic away from NAT Gateway.
+
+## Bastion checklist
+
+- Choose a supported Bastion SKU for required browser/native-client capabilities.
+- Dedicated deployments generally require AzureBastionSubnet /26 or larger.
+- Target VM needs a private address and permitted SSH/RDP from Bastion.
+- Do not expose VM SSH/RDP directly to the internet solely for Bastion.
+- If a dedicated Bastion subnet has an NSG, configure all required platform rules, not just 443.
+- Authenticate to the VM using a supported method.
+
+## Practice
+
+- 200 private VMs need the same allowlisted outbound address: NAT Gateway with an appropriate public IP.
+- Administrators need RDP without exposing public 3389: Azure Bastion.
+- All HTTPS egress must be inspected: firewall/NVA with appropriate routing, not NAT Gateway alone.
+
 ## Reference
 
 https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overview

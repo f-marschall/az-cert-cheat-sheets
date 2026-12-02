@@ -38,6 +38,40 @@ flowchart TD
   X -.- B
 ```
 
+## Peering lifecycle
+
+- Peering is configured in both directions; Connected indicates both sides are configured.
+- Initiated indicates the reciprocal peering is not yet established.
+- Peering traffic uses private addressing and the Microsoft backbone.
+- Global peering connects different regions; transfer charges and service limitations may apply.
+- When address spaces change, synchronize affected peerings.
+- Peering does not automatically share private DNS zones or NSG rules.
+
+## Topology comparison
+
+| Pattern | Connectivity | Trade-off |
+|---|---|---|
+| Full mesh | Direct peerings between VNets | n(n-1)/2 bidirectional relationships |
+| Hub and spoke | Each spoke peers with hub | Central inspection needs additional routing |
+| Gateway transit | Spokes use shared gateway | Reduces gateway duplication |
+| Virtual WAN | Managed transit hubs | Additional service cost; less central to AZ-104 |
+
+```mermaid
+flowchart TD
+  A[Spoke A] <-->|Peering| H[Hub]
+  B[Spoke B] <-->|Peering| H
+  H --> G[VPN Gateway]
+  G <-->|IPsec| O[On-premises]
+```
+
+## Troubleshooting scenario
+
+- Spoke A reaches the hub but cannot reach spoke B.
+- Check whether a direct peering exists or a transit appliance has been configured.
+- If using an appliance, verify UDRs, forwarded traffic settings, firewall policy and return path.
+- If on-premises routes are missing, verify hub gateway transit and spoke remote gateway settings.
+- Verify effective routes on the source NIC before changing NSGs.
+
 ## Reference
 
 https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-peering-overview

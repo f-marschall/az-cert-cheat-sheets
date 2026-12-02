@@ -54,6 +54,46 @@ flowchart TD
   A[Policy assignment] --> MG
 ```
 
+## Identity lifecycle and scope
+
+| Identity type | Example | Notes |
+|---|---|---|
+| Member user | Employee | Internal directory account |
+| Guest user | External contractor | B2B collaboration |
+| Security group | Operations team | Assign permissions to group |
+| System-assigned managed identity | VM identity | Lifecycle tied to resource |
+| User-assigned managed identity | Shared workload identity | Independent Azure resource |
+
+- SSPR requires appropriate licensing, enabled users/groups and registered authentication methods.
+- Group-based licensing simplifies license assignment for supported plans.
+- Azure RBAC permissions generally combine across assignments; deny assignments can override grants.
+- Control-plane Actions and data-plane DataActions are distinct.
+- NotActions subtract from a role definition; they are not an explicit deny across all assigned roles.
+
+| Role | Manage resources | Assign roles | Read blob data automatically |
+|---|---|---|---|
+| Owner | Yes | Yes | No |
+| Contributor | Yes | No | No |
+| Reader | Read only | No | No |
+| Storage Blob Data Reader | Limited | No | Yes |
+
+## Policy and locks worked examples
+
+- Deny disallowed regions: policy blocks noncompliant create/update requests.
+- Audit missing tags: policy reports noncompliance but does not block creation.
+- Modify missing tags: policy can add tags when configured; existing resources may need remediation.
+- DeployIfNotExists: deploy related settings with required identity and permissions.
+- CanNotDelete lock on resource group: prevents management-plane deletion of contained resources.
+- ReadOnly lock: can also block operations implemented as management-plane POST requests.
+- Tags are metadata for organization and cost allocation, not security boundaries.
+
+## Exam scenario
+
+- A user is Contributor at subscription scope and Reader at resource group scope.
+- Answer: Contributor permissions remain inherited; Reader does not remove them.
+- A team must create VMs only in approved regions.
+- Answer: Azure Policy for location restriction plus RBAC for authorized operators.
+
 ## Reference
 
 https://learn.microsoft.com/en-us/azure/role-based-access-control/overview

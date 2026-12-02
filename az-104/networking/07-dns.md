@@ -35,6 +35,54 @@ flowchart TD
   F --> O
 ```
 
+## Record types
+
+| Record | Purpose |
+|---|---|
+| A | IPv4 address |
+| AAAA | IPv6 address |
+| CNAME | Alias to another hostname |
+| MX | Mail server |
+| TXT | Verification and text records |
+| NS | Authoritative name server delegation |
+| PTR | Reverse DNS mapping |
+
+## Public DNS configuration
+
+- Create a public zone for the domain.
+- Copy Azure-assigned nameservers to the parent/registrar delegation.
+- Create the required record sets and TTL values.
+- Validate with a DNS query to authoritative nameservers and recursive resolvers.
+- Creating a zone does not register a domain or change the registrar automatically.
+
+## Private DNS configuration
+
+- Create a private DNS zone and link client VNets for resolution.
+- Enable auto-registration only where VM record registration is required.
+- Link the hub resolver VNet to centrally hosted zones.
+- With custom DNS, ensure conditional forwarding can reach the relevant Azure resolver.
+- Peering and DNS resolution are separate functions.
+- DNS caching and TTL can delay observed changes.
+
+## Hybrid DNS direction
+
+| Request origin | Destination | Component |
+|---|---|---|
+| On-premises | Azure private zones | Inbound resolver endpoint |
+| Azure | On-premises domains | Outbound endpoint and forwarding ruleset |
+| Azure VNet using Azure DNS | Linked private zone | Azure-provided DNS |
+
+- Inbound/outbound resolver endpoints use dedicated delegated subnets.
+- Private resolver avoids managing DNS forwarding VMs.
+- Forward appropriate service public DNS suffixes for private endpoint resolution.
+- Use original service hostnames in applications rather than hardcoding endpoint IPs.
+
+## Exam scenario
+
+- Spoke A resolves a storage private endpoint; spoke B does not.
+- Check zone links and custom DNS configuration in both spokes.
+- Do not assume another peering or a new storage account is required.
+
 ## Reference
 
 https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview
