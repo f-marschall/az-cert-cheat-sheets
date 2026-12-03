@@ -94,6 +94,79 @@ flowchart TD
 - A team must create VMs only in approved regions.
 - Answer: Azure Policy for location restriction plus RBAC for authorized operators.
 
+## User and group administration
+
+| Task | What to configure or inspect |
+|---|---|
+| Create a cloud user | Unique UPN, verified domain, display name, initial credentials |
+| Invite an external user | Guest invitation, redemption status, permitted collaboration settings |
+| Assign a license | Available product seats, usage location, required service plans |
+| Diagnose a group license failure | Membership, available seats, conflicting plans, user properties |
+| Update a synchronized user | Change authoritative attributes in the source directory where required |
+
+- Assigned membership is maintained explicitly; dynamic membership is evaluated from supported attribute rules and requires suitable licensing.
+- Security groups organize access; Microsoft 365 groups also provide collaboration resources.
+- A guest being present in a tenant does not itself grant Azure resource permissions.
+- Group ownership is not equivalent to subscription ownership.
+- Deleted users can normally be restored within the supported recovery window; check whether license capacity remains available.
+
+Example dynamic user rule:
+
+```text
+(user.department -eq "Finance") and (user.accountEnabled -eq true)
+```
+
+**Scenario:** An employee joins Finance but is missing from a dynamic group. Check the actual department attribute, rule evaluation, processing status, and licensing before adding unrelated RBAC assignments.
+
+[User administration](https://learn.microsoft.com/en-us/entra/fundamentals/how-to-create-delete-users) · [Dynamic membership](https://learn.microsoft.com/en-us/entra/identity/users/groups-dynamic-membership)
+
+## Self-service password reset workflow
+
+1. Confirm required licensing and select the users/groups enabled for SSPR.
+2. Configure allowed authentication methods and required number of methods.
+3. Ensure users register sufficient permitted methods.
+4. Configure registration prompts, notifications, and help-desk information as required.
+5. Test using a nonadministrator pilot user in scope.
+
+Hybrid password reset needs supported password writeback configuration and permissions. Enabling cloud SSPR alone does not ensure the on-premises password changes.
+
+[Reference: SSPR configuration](https://learn.microsoft.com/en-us/entra/identity/authentication/tutorial-enable-sspr)
+
+## Diagnose effective access
+
+1. Confirm tenant, subscription, signed-in principal, and resource ID.
+2. Inspect direct, group-derived, and inherited assignments at all applicable scopes.
+3. Identify the requested action: resource management or data access.
+4. Check deny assignments, locks, conditions where applicable, and policy evaluation separately.
+5. Allow for assignment/token propagation; renew credentials when appropriate.
+
+An assignment's `NotActions` only removes actions from that role. Another role may grant them. A Reader assignment on a child scope does not reduce a Contributor grant inherited from a parent.
+
+## Subscription administration and costs
+
+| Mechanism | Operational use | Common mistake |
+|---|---|---|
+| Management group | Inherited policy and access across subscriptions | Assuming it contains resources directly |
+| Resource group | Lifecycle, access, and deployment scope | Assuming all resources must share its metadata location |
+| Budget | Actual/forecast spending notifications | Assuming it immediately stops compute |
+| Cost analysis | Filter/group spending by scope, service, or tags | Expecting real-time metering |
+| Azure Advisor | Evaluate supported optimization recommendations | Applying a recommendation without workload context |
+| Quota | Limit on a supported resource family/scope | Assuming available money guarantees deployment capacity |
+
+Budget thresholds can invoke supported actions through configured integrations; automatic shutdown is not the default budget behavior. Reservations and savings plans address eligible spend commitments, while rightsizing addresses unused capacity.
+
+**Scenario:** A VM deployment fails for regional vCPU quota even though a budget is below its threshold. Inspect quota usage and request capacity or select a suitable alternative; raising the budget will not fix quota.
+
+[Reference: budgets](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets)
+
+## Policy implementation details
+
+- Definition: rule and effect; assignment: scope, parameter values, exclusions, and enforcement settings.
+- Initiative: related definitions managed together; exemption: a recorded exception with its own scope and justification.
+- `DeployIfNotExists` and applicable `Modify` remediation need an assignment identity and sufficient roles.
+- A policy reporting existing resources as noncompliant does not necessarily block their current operation.
+- Test an assignment at a limited scope before expanding it.
+
 ## Reference
 
 https://learn.microsoft.com/en-us/azure/role-based-access-control/overview

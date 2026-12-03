@@ -131,6 +131,64 @@ azcopy login
 azcopy copy './data' 'https://<account>.blob.core.windows.net/<container>' --recursive
 ```
 
+## Storage account provisioning and network access
+
+1. Select the account kind/performance tier for the required services; premium account types have specialized capabilities.
+2. Select supported region and redundancy, then configure secure transfer and minimum TLS.
+3. Decide public endpoint access versus Private Endpoints for each required subresource.
+4. Configure data authorization separately from network access.
+5. Add protection, lifecycle rules, diagnostic settings, and cost monitoring.
+
+For Blob/ADLS/Queue/Table public endpoints, selected-network rules can allow subnets, public IP ranges, or supported resource instances. A subnet rule needs the appropriate service endpoint. Trusted-service exceptions are specific exceptions, not permission for every service hosted in Azure. Private Endpoint traffic uses a separate private access path.
+
+**Scenario:** A SAS works from a laptop but fails from a build agent after selected-network rules are enabled. Check the agent's network source and endpoint path: SAS does not bypass the firewall.
+
+[Reference: storage firewall rules](https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security)
+
+## Azure Files identity and recovery
+
+- For SMB, choose a supported identity source: AD DS, Microsoft Entra Domain Services, or supported Microsoft Entra Kerberos configuration. Prerequisites differ by identity source and client.
+- Effective access combines share-level permission with file/directory permissions. A share-level Contributor role does not automatically override an NTFS deny.
+- Confirm the client can reach SMB TCP 445 or a supported alternative access path, and resolve the correct storage hostname.
+- A share snapshot preserves a point-in-time state; it is not a writable independent share.
+- Share soft delete protects deletion of the share. It does not recover every individually deleted file from an active share.
+- Azure File Sync uses a Storage Sync Service, sync group, cloud endpoint, and server endpoints. Cloud tiering can replace local file content with a recallable placeholder.
+- Azure File Sync is synchronization, not protection against every unwanted deletion.
+
+**Scenario:** A user can mount a share but cannot open one folder. Inspect file/directory ACLs after confirming share-level permission. Replacing the storage account key is not the first identity fix.
+
+[Reference: Azure Files identity-based access](https://learn.microsoft.com/en-us/azure/storage/files/storage-files-active-directory-overview)
+
+## Object replication setup
+
+- Use supported block blobs/accounts; enable source change feed and blob versioning on source and destination.
+- Configure source/destination container mappings and any prefix/time filters.
+- Replication is asynchronous; inspect replication status instead of assuming immediate copying.
+- Review unsupported configurations such as hierarchical namespace and archive-related restrictions in the current support matrix.
+- Object replication is a policy between accounts; GRS/GZRS is account redundancy managed by the storage service.
+
+[Reference: object replication](https://learn.microsoft.com/en-us/azure/storage/blobs/object-replication-overview)
+
+## Keys, tools, and copy operations
+
+- Storage accounts expose two account keys so clients can transition to one while the other is rotated. Inventory dependent applications/SAS before rotation.
+- Stored access policies support revoking associated service SAS without rotating the whole account key; they do not apply to account SAS or user delegation SAS.
+- Storage Explorer is a graphical tool for navigating supported storage resources with Entra, SAS, or other supported connection methods. Its network path must still be permitted.
+- AzCopy `copy` transfers data; `sync` compares source and destination. Deletion behavior must be explicitly understood before using sync for a live destination.
+- For cross-account copies, establish the required access to both endpoints. Authentication to the source alone is insufficient.
+
+```bash
+# Study example: uploads a local directory with Entra authentication.
+azcopy login
+azcopy copy './reports' 'https://<account>.blob.core.windows.net/<container>' \
+  --recursive=true
+# Inspect account keys without printing secret values.
+az storage account keys list -g <resource-group> -n <account> \
+  --query '[].keyName' -o table
+```
+
+**Practice:** Explain how you would recover an overwritten block blob, an entire deleted container, and an individual Azure Files document. Select a different appropriate recovery mechanism for each and state which feature had to be enabled beforehand.
+
 ## Reference
 
 https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy

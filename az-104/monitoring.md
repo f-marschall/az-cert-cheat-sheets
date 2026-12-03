@@ -107,6 +107,89 @@ AzureActivity
 - Requirement: primary region unavailable and VM workloads must resume in secondary region.
 - Answer: Site Recovery configured before failure, with tested network and failover plans.
 
+## Metrics and collection configuration
+
+| Decision | Operational effect |
+|---|---|
+| Time range | Which time window is examined |
+| Aggregation | Average, maximum, sum, or count can tell different stories |
+| Time grain | Resolution of each plotted/aggregated point |
+| Dimension split | Separate instances, operations, or response classes |
+| Collection destination | Where the expected table or metric will exist |
+
+For a CPU spike, a long-window average can hide a short peak; inspect maximum and a smaller time grain. For Storage, compare availability, transactions, response types, and latency rather than treating every failed request as an outage.
+
+Azure Monitor Agent collection workflow:
+
+1. Install the supported agent and configure its identity/prerequisites.
+2. Create a DCR selecting guest sources, transformations where supported, and destinations.
+3. Associate the rule with target machines.
+4. Verify network access and incoming records in the intended workspace.
+
+The agent being installed is not proof that the right DCR is associated. VM Insights and other Insights experiences need their own supported onboarding/collection. Network Watcher tools complement platform telemetry; see [network troubleshooting](networking/09-network-watcher.md).
+
+[Reference: Azure Monitor Agent](https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-overview)
+
+## Query interpretation exercise
+
+```kusto
+AzureActivity
+| where TimeGenerated > ago(24h)
+| where ActivityStatusValue == "Failure"
+| summarize Failures=count() by ResourceGroup, bin(TimeGenerated, 1h)
+| order by TimeGenerated desc
+```
+
+This counts failed control-plane events per resource group and hourly bucket; it does not count application HTTP 500 responses. If no rows appear, check workspace, exported activity logs, time range, and actual column values before declaring the environment healthy.
+
+## Alert rules versus notification processing
+
+- An alert rule has scope, signal/condition, evaluation behavior, severity, and actions.
+- An action group defines recipients/integrations and can be reused.
+- An alert processing rule can suppress actions or add action groups for matching fired alerts, including a scheduled maintenance window.
+- Suppressing notifications does not stop the original alert evaluation or erase the alert record.
+- Test the intended recipient path; an active alert with no email can be a notification configuration problem.
+
+[Reference: alert processing rules](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-processing-rules)
+
+## Vault and policy implementation
+
+| Vault | Typical supported workload examples |
+|---|---|
+| Recovery Services vault | Azure VMs, supported SQL/SAP workloads in VMs, Site Recovery |
+| Backup vault | Supported disk, blob, and other newer Azure Backup workloads |
+
+Use the workload support matrix; the vaults are not interchangeable. Select region, redundancy, protection settings, and recovery requirements before onboarding workloads. A backup policy defines schedules and retention, while the protected item's jobs confirm whether recovery points actually exist.
+
+## VM restore choices
+
+| Goal | Restore path |
+|---|---|
+| Recover a whole machine alongside the original | Create a new VM from an eligible recovery point |
+| Assemble a VM manually or customize recovery | Restore disks |
+| Revert an existing supported VM | Replace disks, subject to supported configurations |
+| Recover selected files | File recovery where supported |
+| Recover through regional outage | Preconfigured supported cross-region recovery capability |
+
+Check recovery point consistency, target permissions, networking, and disk encryption dependencies. A restore job completing successfully is followed by OS/application validation.
+
+[Reference: Azure VM restore](https://learn.microsoft.com/en-us/azure/backup/backup-azure-arm-restore-vms)
+
+## Site Recovery failover sequence
+
+1. Configure replication, target settings, network mappings, and recovery order before an outage.
+2. Check replication health and recovery point freshness.
+3. Run a test failover into an isolated recovery network; validate and clean it up.
+4. For a real event, select an appropriate recovery point and execute the failover workflow.
+5. Validate applications and routing, then commit as required by the workflow.
+6. Reprotect in the reverse direction before planning failback.
+
+Recovery plans group and order machines and can include automation/manual steps. They do not automatically supply missing target DNS or application credentials.
+
+Monitor failed jobs, protection status, missed backup points, and replication health. Configure supported reports and diagnostic destinations; a dashboard alone is not an alerting strategy.
+
+[Reference: disaster recovery drill](https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-dr-drill)
+
 ## Reference
 
 https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview
